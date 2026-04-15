@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Paper Career Quest — Бумажный город профессий (12 ситуаций)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #e9dbc3;
+            background-image: radial-gradient(circle at 15% 30%, rgba(250, 240, 200, 0.7) 2%, transparent 2.5%),
+                              radial-gradient(circle at 85% 70%, #dac292 1.2%, transparent 1.8%);
+            background-size: 45px 45px, 38px 38px;
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Cabin Sketch', cursive;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffef5;
+            border-radius: 64px 64px 70px 70px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.25), inset 0 1px 4px rgba(255, 252, 210, 0.9);
+            padding: 20px 22px 30px;
+            border: 2px solid #f5e7cb;
+        }
+
+        .title-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.3rem;
+            background: #fef0cf;
+            display: inline-block;
+            padding: 5px 30px 12px 30px;
+            border-radius: 100px;
+            box-shadow: 0 8px 0 #ddca98;
+            transform: rotate(-0.7deg);
+            color: #4f3a24;
+            margin: 0 0 6px 0;
+        }
+
+        .subhead {
+            background: #fffaec;
+            display: inline-block;
+            padding: 4px 22px;
+            border-radius: 60px;
+            color: #b38f4b;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .map-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 56px;
+            background: #ede0c8;
+            padding: 12px;
+            box-shadow: inset 0 0 0 5px #fff7e8, 0 12px 20px rgba(0, 0, 0, 0.12);
+            margin: 12px 0 18px;
+        }
+
+        .map-canvas {
+            position: relative;
+            width: 100%;
+            min-height: 460px;
+            background: #d9e0b5;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#cfdeb7"/><path d="M0 350 L800 320 L800 500 L0 500 Z" fill="#b7c68e"/><circle cx="150" cy="120" r="45" fill="#ffdfaa" stroke="#c2a15b" stroke-width="2"/><circle cx="150" cy="120" r="20" fill="#ffe0a3"/><rect x="280" y="70" width="90" height="70" fill="#ffd966" stroke="#b8860b" stroke-width="2" rx="8"/><rect x="310" y="50" width="30" height="25" fill="#c44" stroke="#8b4513" stroke-width="2"/><rect x="520" y="200" width="100" height="70" fill="#f5deb3" stroke="#b87c2e" stroke-width="2" rx="10"/><circle cx="570" cy="235" r="10" fill="white" stroke="#999"/><rect x="50" y="360" width="110" height="80" fill="#ffe0b5" stroke="#c2792e" stroke-width="2.5" rx="12"/><rect x="650" y="300" width="120" height="70" fill="#c1e0ff" stroke="#2c6e9e" stroke-width="2" rx="12"/><path d="M390 390 L440 340 L490 390 Z" fill="#b0c4de" stroke="#2c6e9e" stroke-width="2"/><text x="110" y="405" font-size="11" fill="#754c24">🏫 ШКОЛА</text><text x="530" y="245" font-size="11" fill="#754c24">🏥 БОЛЬНИЦА</text><text x="660" y="340" font-size="10" fill="#1e4e6e">🚒 ПОЖАРНАЯ</text><text x="400" y="410" font-size="11" fill="#2c6e9e">👮 ПОЛИЦИЯ</text><text x="280" y="115" font-size="11" fill="#754c24">🔬 ЛАБ.</text><text x="65" y="405" font-size="11" fill="#754c24">🍕 КАФЕ</text></svg>');
+            background-size: cover;
+            background-position: center;
+            border-radius: 48px;
+            overflow: hidden;
+            border: 3px solid #faf0db;
+        }
+
+        .map-location {
+            position: absolute;
+            cursor: pointer;
+            background: rgba(255, 248, 215, 0.94);
+            backdrop-filter: blur(6px);
+            border-radius: 60px;
+            padding: 8px 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            border: 2px solid #ffcf7a;
+            box-shadow: 0 6px 0 #b7812c;
+            transition: 0.07s linear;
+            white-space: nowrap;
+            font-family: inherit;
+            z-index: 20;
+        }
+
+        .map-location:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b7812c;
+        }
+
+        .loc-emoji {
+            font-size: 1.4rem;
+        }
+
+        .check-mark {
+            margin-left: 6px;
+            font-size: 1rem;
+            color: #398f27;
+        }
+
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #e8ddc6;
+            border-radius: 50px;
+            padding: 8px 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .score-badge {
+            background: #2f2d26;
+            padding: 5px 20px;
+            border-radius: 40px;
+            color: #ffefb5;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .progress-badge {
+            background: #cbdbaa;
+            color: #345e1f;
+            padding: 5px 18px;
+            border-radius: 32px;
+            font-weight: bold;
+        }
+
+        .result-button {
+            background: #ffdb7e;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 12px 20px;
+            border-radius: 40px;
+            width: 100%;
+            font-family: inherit;
+            box-shadow: 0 7px 0 #c48f3a;
+            cursor: pointer;
+            transition: 0.05s linear;
+            margin-bottom: 15px;
+        }
+
+        .result-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #c48f3a;
+        }
+
+        .results-area {
+            background: #fdf4e2;
+            border-radius: 48px;
+            padding: 16px;
+            margin-top: 12px;
+            display: none;
+            border: 2px dashed #efdaaf;
+        }
+
+        .results-area.show {
+            display: block;
+        }
+
+        .profession-line {
+            display: flex;
+            justify-content: space-between;
+            background: white;
+            margin: 8px 0;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid #f2dfbb;
+            font-weight: bold;
+        }
+
+        .winner-line {
+            background: #fff0bb;
+            border-left: 12px solid #f5bc4e;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 18px;
+            color: #be9a5c;
+        }
+
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(65, 50, 35, 0.75);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .dialog-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .dialog-card {
+            background: #fffbf0;
+            width: 560px;
+            max-width: 92%;
+            border-radius: 70px 70px 70px 50px;
+            padding: 20px 25px 30px;
+            box-shadow: 0 30px 35px rgba(0, 0, 0, 0.3);
+            border: 1px solid #faeeca;
+            transform: rotate(0.2deg);
+        }
+
+        .character-row {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            border-bottom: 3px dotted #f0dfb0;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+
+        .avatar-icon {
+            font-size: 3.8rem;
+            background: #ffe6bc;
+            width: 80px;
+            height: 80px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 0 #dcb067;
+        }
+
+        .prof-title h3 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #5c3f24;
+        }
+
+        .prof-title p {
+            margin: 0;
+            color: #b6803a;
+        }
+
+        .speech-bubble {
+            background: #f9efdb;
+            padding: 20px;
+            border-radius: 48px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 18px 0;
+            box-shadow: inset 0 1px 5px #fff4e2, 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .answers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-option {
+            background: #ece2cd;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 60px;
+            text-align: left;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            gap: 14px;
+            align-items: baseline;
+            box-shadow: 0 3px 0 #bb9f64;
+            transition: 0.05s linear;
+        }
+
+        .answer-option:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #bb9f64;
+        }
+
+        .close-dialog-btn {
+            background: #e2cf9e;
+            margin-top: 20px;
+            width: 100%;
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        @media (max-width: 750px) {
+            .map-location { font-size: 0.7rem; padding: 4px 10px; }
+            .loc-emoji { font-size: 1rem; }
+            .avatar-icon { width: 60px; height: 60px; font-size: 2.5rem; }
+            .prof-title h3 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="title-section">
+        <h1>📌 БУМАЖНЫЙ ГОРОД 🧷</h1>
+        <div class="subhead">✂️ 12 ситуаций — выбери свой путь!</div>
+    </div>
+
+    <div class="map-wrapper">
+        <div class="map-canvas" id="mapCanvas" style="position: relative; min-height: 460px;">
+            <div id="markersContainer"></div>
+        </div>
+    </div>
+
+    <div class="stats-panel">
+        <div class="score-badge">🏆 ОЧКИ: <span id="totalScore">0</span></div>
+        <div class="progress-badge">📌 ЛОКАЦИИ: <span id="completedCount">0</span> / <span id="totalLocs">0</span></div>
+    </div>
+
+    <button class="result-button" id="showResultsBtn">📜 ПОСМОТРЕТЬ РЕЗУЛЬТАТЫ 🧾</button>
+    <div id="resultsPanel" class="results-area"></div>
+    <footer>✨ Нажми на здание — ответь на 2 ситуации — набери баллы ✨</footer>
+</div>
+
+<div id="dialogModal" class="dialog-overlay">
+    <div class="dialog-card">
+        <div class="character-row">
+            <div class="avatar-icon" id="dialogAvatar">👩‍🏫</div>
+            <div class="prof-title">
+                <h3 id="dialogName">Учительница</h3>
+                <p id="dialogProfession">📍 Школа · Педагог</p>
+            </div>
+        </div>
+        <div class="speech-bubble" id="dialogQuestion">Ситуация 1/2</div>
+        <div class="answers-list" id="dialogAnswers"></div>
+        <button class="close-dialog-btn" id="closeDialogBtn">🔙 Закрыть</button>
+    </div>
+</div>
+
+<script>
+    // ---------- ЛОКАЦИИ ----------
+    const LOCATIONS = [
+        { id: "school", name: "Школа", emoji: "📚", professionKey: "teacher", profName: "Учитель", avatar: "👩‍🏫", left: "15%", top: "44%", color: "#f7efcf" },
+        { id: "hospital", name: "Больница", emoji: "🏥", professionKey: "doctor", profName: "Врач", avatar: "👩‍⚕️", left: "68%", top: "52%", color: "#ffe1cc" },
+        { id: "firestation", name: "Пожарная часть", emoji: "🚒", professionKey: "firefighter", profName: "Пожарный", avatar: "🧑‍🚒", left: "82%", top: "70%", color: "#ffe2bc" },
+        { id: "police", name: "Полиция", emoji: "👮", professionKey: "police", profName: "Полицейский", avatar: "👮‍♀️", left: "50%", top: "83%", color: "#cce4ff" },
+        { id: "lab", name: "Лаборатория", emoji: "🔬", professionKey: "scientist", profName: "Учёный", avatar: "🧑‍🔬", left: "35%", top: "28%", color: "#e5daff" },
+        { id: "cafe", name: "Кафе", emoji: "🍕", professionKey: "chef", profName: "Шеф-повар", avatar: "👨‍🍳", left: "8%", top: "78%", color: "#fff3cf" }
+    ];
+
+    // ---------- 2 СИТУАЦИИ НА КАЖДУЮ ПРОФЕССИЮ (всего 12) ----------
+    const DIALOGS_SET = {
+        school: [
+            { question: "🧸 Ученик боится отвечать у доски и плачет. Твои действия?",
+              answers: [
+                { text: "Подойду, подбодрю, задам лёгкий вопрос и похвалю", points: { teacher: 12, doctor: 1, firefighter: 1, police: 2, scientist: 4, chef: 1 } },
+                { text: "Поставлю двойку, чтобы в следующий раз был готов", points: { teacher: 1, doctor: 0, firefighter: 1, police: 2, scientist: 1, chef: 0 } },
+                { text: "Поговорю с родителями после уроков", points: { teacher: 4, doctor: 0, firefighter: 0, police: 4, scientist: 1, chef: 0 } }
+              ] 
+            },
+            { question: "📝 Двое учеников спорят и мешают уроку. Как поступить?",
+              answers: [
+                { text: "Спокойно поговорю, выясню причину и предложу решение", points: { teacher: 11, doctor: 2, firefighter: 1, police: 3, scientist: 3, chef: 1 } },
+                { text: "Выгоню из класса, пусть сидят у директора", points: { teacher: 2, doctor: 0, firefighter: 0, police: 3, scientist: 0, chef: 0 } },
+                { text: "Поставлю обоим «2» и продолжу урок", points: { teacher: 3, doctor: 0, firefighter: 0, police: 2, scientist: 1, chef: 0 } }
+              ]
+            }
+        ],
+        hospital: [
+            { question: "🩺 Маленький пациент боится укола. Что делать?",
+              answers: [
+                { text: "Спокойно объясню, отвлеку разговором и сделаю быстро", points: { teacher: 3, doctor: 12, firefighter: 2, police: 2, scientist: 2, chef: 1 } },
+                { text: "Попрошу медсестру подержать, сделаю резко", points: { teacher: 1, doctor: 5, firefighter: 1, police: 1, scientist: 1, chef: 0 } },
+                { text: "Скажу, что если будет плакать, станет больнее", points: { teacher: 0, doctor: 1, firefighter: 0, police: 0, scientist: 0, chef: 0 } }
+              ]
+            },
+            { question: "🩻 Пациент жалуется на боль, но анализы в норме. Твои действия?",
+              answers: [
+                { text: "Назначу дополнительное обследование, выслушаю внимательно", points: { teacher: 2, doctor: 11, firefighter: 1, police: 2, scientist: 5, chef: 0 } },
+                { text: "Скажу, что всё хорошо, выпишу витамины", points: { teacher: 1, doctor: 2, firefighter: 0, police: 1, scientist: 1, chef: 0 } },
+                { text: "Посоветую обратиться к психологу", points: { teacher: 3, doctor: 4, firefighter: 0, police: 1, scientist: 2, chef: 0 } }
+              ]
+            }
+        ],
+        firestation: [
+            { question: "🧑‍🚒 В ТЦ сработала сигнализация, люди бегут к лифтам. Твои действия?",
+              answers: [
+                { text: "Крикну, чтобы шли к лестнице, и поведу к выходу", points: { teacher: 1, doctor: 2, firefighter: 12, police: 5, scientist: 1, chef: 1 } },
+                { text: "Позвоню диспетчеру и буду ждать подмогу", points: { teacher: 0, doctor: 1, firefighter: 3, police: 2, scientist: 0, chef: 0 } },
+                { text: "Остановлю лифт и объясню опасность", points: { teacher: 1, doctor: 1, firefighter: 7, police: 4, scientist: 1, chef: 0 } }
+              ]
+            },
+            { question: "🔥 У соседей пожар, из квартиры идёт дым. Что сделаешь первым?",
+              answers: [
+                { text: "Вызову пожарных, постучу в дверь, помогу эвакуироваться", points: { teacher: 1, doctor: 1, firefighter: 12, police: 4, scientist: 1, chef: 0 } },
+                { text: "Попробую потушить самостоятельно огнетушителем", points: { teacher: 0, doctor: 0, firefighter: 4, police: 1, scientist: 0, chef: 0 } },
+                { text: "Соберу вещи и выбегу на улицу", points: { teacher: 0, doctor: 0, firefighter: 1, police: 0, scientist: 0, chef: 0 } }
+              ]
+            }
+        ],
+        police: [
+            { question: "👮‍♀️ Подозрительный рюкзак возле школы. Как поступишь?",
+              answers: [
+                { text: "Оцеплю место, вызову наряд и сапёров", points: { teacher: 2, doctor: 1, firefighter: 3, police: 12, scientist: 1, chef: 0 } },
+                { text: "Проверю содержимое сам, чтобы не паниковать", points: { teacher: 0, doctor: 0, firefighter: 1, police: 2, scientist: 0, chef: 0 } },
+                { text: "Попрошу охранника убрать рюкзак подальше", points: { teacher: 0, doctor: 0, firefighter: 0, police: 3, scientist: 0, chef: 0 } }
+              ]
+            },
+            { question: "🚨 Подростки громко слушают музыку и ругаются в парке. Твои действия?",
+              answers: [
+                { text: "Подойду, вежливо попрошу убавить звук и разойтись", points: { teacher: 3, doctor: 1, firefighter: 1, police: 11, scientist: 1, chef: 0 } },
+                { text: "Сразу задержу и доставлю в участок", points: { teacher: 0, doctor: 0, firefighter: 0, police: 4, scientist: 0, chef: 0 } },
+                { text: "Позвоню родителям, пригрожу штрафом", points: { teacher: 2, doctor: 0, firefighter: 0, police: 6, scientist: 0, chef: 0 } }
+              ]
+            }
+        ],
+        lab: [
+            { question: "🔬 Раствор неожиданно стал ярко-красным. Твоя реакция?",
+              answers: [
+                { text: "Запишу наблюдения, проверю pH и повторю эксперимент", points: { teacher: 2, doctor: 4, firefighter: 0, police: 1, scientist: 12, chef: 1 } },
+                { text: "Сразу доложу руководителю и вылью реактив", points: { teacher: 2, doctor: 3, firefighter: 0, police: 1, scientist: 4, chef: 0 } },
+                { text: "Попробую нагреть и посмотреть, что будет", points: { teacher: 0, doctor: 1, firefighter: 0, police: 0, scientist: 5, chef: 0 } }
+              ]
+            },
+            { question: "🧬 Результаты опыта противоречат гипотезе. Что делать?",
+              answers: [
+                { text: "Перепроверю данные, скорректирую гипотезу", points: { teacher: 3, doctor: 2, firefighter: 0, police: 1, scientist: 12, chef: 0 } },
+                { text: "Подгоню результаты под ожидаемые", points: { teacher: 0, doctor: 0, firefighter: 0, police: 0, scientist: 0, chef: 0 } },
+                { text: "Брошу эксперимент, начну новый", points: { teacher: 1, doctor: 1, firefighter: 0, police: 0, scientist: 3, chef: 0 } }
+              ]
+            }
+        ],
+        cafe: [
+            { question: "🍳 Гость жалуется, что суп пересолен, хотя соль по рецепту. Твой ответ?",
+              answers: [
+                { text: "Извинюсь и предложу новую порцию или комплимент", points: { teacher: 1, doctor: 1, firefighter: 0, police: 1, scientist: 0, chef: 12 } },
+                { text: "Попрошу другого гостя попробовать и подтвердить", points: { teacher: 0, doctor: 0, firefighter: 0, police: 0, scientist: 1, chef: 2 } },
+                { text: "Скажу, что так задумано, но добавлю бульон", points: { teacher: 0, doctor: 0, firefighter: 0, police: 0, scientist: 0, chef: 5 } }
+              ]
+            },
+            { question: "🍝 На кухне закончился важный ингредиент для фирменного блюда. Как поступишь?",
+              answers: [
+                { text: "Быстро придумаю замену, предупрежу официантов", points: { teacher: 1, doctor: 0, firefighter: 0, police: 0, scientist: 1, chef: 11 } },
+                { text: "Отменю блюдо, расстрою гостей", points: { teacher: 0, doctor: 0, firefighter: 0, police: 0, scientist: 0, chef: 2 } },
+                { text: "Пошлю помощника в соседний магазин", points: { teacher: 0, doctor: 0, firefighter: 0, police: 0, scientist: 0, chef: 5 } }
+              ]
+            }
+        ]
+    };
+
+    const PROF_NAMES = {
+        teacher: "👩‍🏫 Учитель",
+        doctor: "🩺 Врач",
+        firefighter: "🧑‍🚒 Пожарный",
+        police: "👮 Полицейский",
+        scientist: "🔬 Учёный",
+        chef: "🍳 Шеф-повар"
+    };
+
+    let scores = { teacher: 0, doctor: 0, firefighter: 0, police: 0, scientist: 0, chef: 0 };
+    let completedLocations = new Set();      // полностью пройденные (2/2 вопроса)
+    let locationProgress = new Map();        // { locationId: currentQuestionIndex } 0 или 1
+
+    // DOM
+    const markersContainer = document.getElementById("markersContainer");
+    const totalScoreSpan = document.getElementById("totalScore");
+    const completedCountSpan = document.getElementById("completedCount");
+    const totalLocsSpan = document.getElementById("totalLocs");
+    const showResultsBtn = document.getElementById("showResultsBtn");
+    const resultsPanel = document.getElementById("resultsPanel");
+    const dialogModal = document.getElementById("dialogModal");
+    const dialogAvatar = document.getElementById("dialogAvatar");
+    const dialogName = document.getElementById("dialogName");
+    const dialogProfession = document.getElementById("dialogProfession");
+    const dialogQuestion = document.getElementById("dialogQuestion");
+    const dialogAnswersDiv = document.getElementById("dialogAnswers");
+    const closeDialogBtn = document.getElementById("closeDialogBtn");
+
+    totalLocsSpan.innerText = LOCATIONS.length;
+
+    function updateUI() {
+        let total = Object.values(scores).reduce((a, b) => a + b, 0);
+        totalScoreSpan.innerText = total;
+        completedCountSpan.innerText = completedLocations.size;
+        document.querySelectorAll(".map-location").forEach(marker => {
+            const locId = marker.dataset.id;
+            const checkSpan = marker.querySelector(".check-mark");
+            if (completedLocations.has(locId)) {
+                if (checkSpan) checkSpan.innerText = "✅";
+                else marker.insertAdjacentHTML('beforeend', '<span class="check-mark">✅</span>');
+            } else {
+                if (checkSpan) checkSpan.innerText = "";
+            }
+        });
+    }
+
+    function addPoints(pointsObj) {
+        for (let key in pointsObj) {
+            if (scores.hasOwnProperty(key)) scores[key] += pointsObj[key];
+        }
+        updateUI();
+    }
+
+    function completeLocation(locationId) {
+        if (!completedLocations.has(locationId)) {
+            completedLocations.add(locationId);
+            updateUI();
+            if (completedLocations.size === LOCATIONS.length) {
+                const msg = document.createElement("div");
+                msg.innerText = "🎉 ПОЗДРАВЛЯЮ! Ты прошёл все 12 ситуаций! Нажми на свиток результатов! 🎉";
+                msg.style.background = "#ffefb9";
+                msg.style.borderRadius = "60px";
+                msg.style.padding = "10px";
+                msg.style.margin = "10px 0";
+                msg.style.textAlign = "center";
+                msg.style.fontWeight = "bold";
+                document.querySelector(".stats-panel").after(msg);
+                setTimeout(() => msg.remove(), 5000);
+            }
+        }
+    }
+
+    function closeDialog() {
+        dialogModal.classList.remove("active");
+    }
+
+    function openDialog(locationId) {
+        const location = LOCATIONS.find(l => l.id === locationId);
+        if (!location) return;
+
+        // Если локация уже полностью пройдена (2 вопроса) — блокируем
+        if (completedLocations.has(locationId)) {
+            const toast = document.createElement("div");
+            toast.innerText = "📌 Ты уже прошёл обе ситуации в этом месте! Исследуй другие локации 📌";
+            toast.style.position = "fixed"; toast.style.bottom = "30px"; toast.style.left = "20px";
+            toast.style.background = "#fff0c0"; toast.style.padding = "8px 18px"; toast.style.borderRadius = "40px";
+            toast.style.border = "2px solid #f0bc70"; toast.style.fontWeight = "bold"; toast.style.zIndex = "3000";
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+            return;
+        }
+
+        let currentQIndex = locationProgress.get(locationId) || 0;
+        const dialogs = DIALOGS_SET[locationId];
+        if (!dialogs || currentQIndex >= dialogs.length) {
+            // на всякий случай, если вдруг ошибка, завершаем локацию
+            completeLocation(locationId);
+            return;
+        }
+
+        const currentDialog = dialogs[currentQIndex];
+        dialogAvatar.innerText = location.avatar;
+        dialogName.innerText = location.profName;
+        dialogProfession.innerText = `📍 ${location.name} · ${location.profName}  (вопрос ${currentQIndex+1}/2)`;
+        dialogQuestion.innerText = currentDialog.question;
+        dialogAnswersDiv.innerHTML = "";
+
+        const letters = ["А", "Б", "В"];
+        currentDialog.answers.forEach((answer, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "answer-option";
+            btn.innerHTML = `<strong style="background:#fceeca; width:34px; display:inline-block; border-radius:30px; text-align:center;">${letters[idx]}</strong> <span>${answer.text}</span>`;
+            btn.addEventListener("click", () => {
+                addPoints(answer.points);
+                const newIndex = currentQIndex + 1;
+                if (newIndex >= dialogs.length) {
+                    // последний вопрос — локация полностью завершена
+                    locationProgress.set(locationId, newIndex);
+                    completeLocation(locationId);
+                } else {
+                    locationProgress.set(locationId, newIndex);
+                }
+                closeDialog();
+            });
+            dialogAnswersDiv.appendChild(btn);
+        });
+        dialogModal.classList.add("active");
+    }
+
+    function renderMarkers() {
+        markersContainer.innerHTML = "";
+        LOCATIONS.forEach(loc => {
+            const marker = document.createElement("div");
+            marker.className = "map-location";
+            marker.style.left = loc.left;
+            marker.style.top = loc.top;
+            marker.style.backgroundColor = loc.color || "#fff8e7";
+            marker.dataset.id = loc.id;
+            marker.innerHTML = `<span class="loc-emoji">${loc.emoji}</span><span>${loc.name}</span><span class="check-mark"></span>`;
+            marker.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openDialog(loc.id);
+            });
+            markersContainer.appendChild(marker);
+        });
+        updateUI();
+    }
+
+    function showResults() {
+        const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+        const maxScore = sorted[0][1];
+        let html = `<h3 style="text-align:center">📊 ТВОЙ ПРОФЕССИОНАЛЬНЫЙ ПОРТФЕЛЬ 📊</h3>`;
+        sorted.forEach(([profKey, val]) => {
+            const isWinner = (val === maxScore && maxScore > 0);
+            html += `<div class="profession-line ${isWinner ? 'winner-line' : ''}">
+                        <span>${PROF_NAMES[profKey]}</span>
+                        <span style="background:#f3e5ca; padding:3px 16px; border-radius:40px;">${val} баллов</span>
+                     </div>`;
+        });
+        if (completedLocations.size === LOCATIONS.length) {
+            const topProfKey = sorted[0][0];
+            html += `<div style="background:#f3e3bc; border-radius: 50px; padding: 12px; margin-top: 16px; text-align:center; font-weight:bold;">
+                        ✨ Твоё призвание — ${PROF_NAMES[topProfKey]}! Ты настоящий герой города! ✨
+                     </div>`;
+        } else {
+            html += `<div style="background:#ffe2b5; border-radius: 40px; padding: 12px; margin-top: 12px; text-align:center;">
+                        📌 Пройди все 12 ситуаций (осталось ${LOCATIONS.length - completedLocations.size} локаций), чтобы узнать точную профессию!
+                     </div>`;
+        }
+        resultsPanel.innerHTML = html;
+        resultsPanel.classList.add("show");
+        resultsPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    showResultsBtn.addEventListener("click", showResults);
+    closeDialogBtn.addEventListener("click", closeDialog);
+    dialogModal.addEventListener("click", (e) => {
+        if (e.target === dialogModal) closeDialog();
+    });
+
+    renderMarkers();
+    updateUI();
+</script>
+</body>
+</html>
